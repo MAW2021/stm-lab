@@ -14,6 +14,8 @@ Offline strut-and-tie design tool. Python reference engine in `stm/`, browser en
 - Build: `python web/build.py` (needs node).
 - Tests: `pytest -q tests` (hand calcs, worked examples, calibration, JS parity, 2,540-run fuzz). Must pass.
 - CLI report: `python -m stm examples/deep_beam.json -o out.html`.
+- Floor plan: `python tools/floorplan/floorplan.py --github` (architecture drawing, republished to
+  https://claude.ai/artifact/PidKu1DhRQANC8CRrqvWUa after a PR opens or merges; see AGENTS.md).
 
 ## Agents
 Work is split among nine specialist agents in `.claude/agents/`, grouped as engineering method, implementation,
