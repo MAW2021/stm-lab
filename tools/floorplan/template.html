@@ -1,0 +1,498 @@
+<title>__APP_NAME__ Floor Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one drawing sheet. Plan (rooms = code modules, zones = columns, corridors between) with a detail
+   panel beside it, a title block under it, then schedules (work in progress, revisions, features, rooms, crew). */
+:root {
+  --paper: #eef2f6; --sheet: #ffffff; --ink: #142638; --ink-2: #4c6177; --wall: #1d3954; --rule: #cfdae5;
+  --grid: #b9c8d8; --accent: #c8295f; --accent-soft: rgba(200, 41, 95, .10); --wip: #b26b00; --wip-soft: rgba(178, 107, 0, .16);
+  --ok: #23774a; --ok-soft: rgba(35, 119, 74, .12); --idle: #6d7b89; --idle-soft: rgba(109, 123, 137, .12);
+  --g0: #2d6cab; --g1: #1f8574; --g2: #7d56bd; --g3: #a8741f; --g-none: #7f8c99;
+  --g0-fill: rgba(45, 108, 171, .10); --g1-fill: rgba(31, 133, 116, .10); --g2-fill: rgba(125, 86, 189, .10);
+  --g3-fill: rgba(168, 116, 31, .12); --g-none-fill: rgba(127, 140, 153, .08);
+  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0a1a2c; --sheet: #0f2439; --ink: #e2ecf6; --ink-2: #9db3c9; --wall: #c9dcee; --rule: #22405f;
+  --grid: #2b4d70; --accent: #ff6f9d; --accent-soft: rgba(255, 111, 157, .14); --wip: #f0b44c; --wip-soft: rgba(240, 180, 76, .18);
+  --ok: #5fcf8f; --ok-soft: rgba(95, 207, 143, .14); --idle: #93a3b3; --idle-soft: rgba(147, 163, 179, .14);
+  --g0: #6ea9e6; --g1: #57c7b2; --g2: #b391ee; --g3: #e0ac57; --g-none: #93a3b3;
+  --g0-fill: rgba(110, 169, 230, .13); --g1-fill: rgba(87, 199, 178, .12); --g2-fill: rgba(179, 145, 238, .13);
+  --g3-fill: rgba(224, 172, 87, .13); --g-none-fill: rgba(147, 163, 179, .08); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0a1a2c; --sheet: #0f2439; --ink: #e2ecf6; --ink-2: #9db3c9; --wall: #c9dcee; --rule: #22405f;
+  --grid: #2b4d70; --accent: #ff6f9d; --accent-soft: rgba(255, 111, 157, .14); --wip: #f0b44c; --wip-soft: rgba(240, 180, 76, .18);
+  --ok: #5fcf8f; --ok-soft: rgba(95, 207, 143, .14); --idle: #93a3b3; --idle-soft: rgba(147, 163, 179, .14);
+  --g0: #6ea9e6; --g1: #57c7b2; --g2: #b391ee; --g3: #e0ac57; --g-none: #93a3b3;
+  --g0-fill: rgba(110, 169, 230, .13); --g1-fill: rgba(87, 199, 178, .12); --g2-fill: rgba(179, 145, 238, .13);
+  --g3-fill: rgba(224, 172, 87, .13); --g-none-fill: rgba(147, 163, 179, .08); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 var(--f-body); }
+.sheet { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; letter-spacing: .02em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; text-transform: uppercase; }
+h2 { font-size: 22px; text-transform: uppercase; }
+h3 { font-size: 16px; text-transform: uppercase; letter-spacing: .05em; }
+.eyebrow { font: 500 12px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.muted { color: var(--ink-2); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+a { color: inherit; text-decoration-color: var(--grid); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* header */
+.head { display: grid; gap: 10px; }
+.head p { margin: 0; max-width: 70ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 6px; }
+.fact { display: grid; gap: 1px; min-width: 0; }
+.fact b { font: 500 11px var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+.fact span { font: 500 14px var(--f-mono); font-variant-numeric: tabular-nums; }
+.fact .ok { color: var(--ok); } .fact .bad { color: var(--accent); }
+
+/* drawing frame */
+.frame { background: var(--sheet); border: 1.5px solid var(--wall); display: grid; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 10px; border: 1px solid var(--wall); display: inline-block; }
+.sw.wip { background: repeating-linear-gradient(45deg, var(--wip) 0 1.5px, transparent 1.5px 5px); border-color: var(--wip); }
+.sw.rev { border: 1.5px solid var(--accent); border-radius: 5px; }
+.tools .ctl { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+select, button { font: 500 12px var(--f-mono); color: var(--ink); background: var(--sheet); border: 1px solid var(--grid);
+  padding: 5px 9px; border-radius: 3px; cursor: pointer; }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.planrow { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.drawing { overflow-x: auto; min-width: 0; border-right: 1px solid var(--rule); }
+.drawing svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.detail { padding: 16px 16px 20px; display: grid; gap: 14px; align-content: start; min-width: 0; max-height: 820px; overflow-y: auto; }
+@media (max-width: 1000px) { .planrow { grid-template-columns: 1fr; } .drawing { border-right: 0; border-bottom: 1px solid var(--rule); } .detail { max-height: none; } }
+
+/* svg */
+.svg-grid { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 10 4 2 4; fill: none; }
+.bubble { fill: var(--sheet); stroke: var(--wall); stroke-width: 1.2; }
+.bubble-t { font: 600 15px var(--f-display); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.cap { font: 400 12px var(--f-body); fill: var(--ink-2); }
+.zone-t { font: 600 12px var(--f-mono); fill: var(--ink-2); text-anchor: middle; letter-spacing: .06em; text-transform: uppercase; }
+.outer { fill: none; stroke: var(--wall); stroke-width: 6; }
+.corr { fill: var(--sheet); }
+.room { cursor: pointer; }
+.room .fill { stroke: var(--wall); stroke-width: 1.6; }
+.room .door { stroke: var(--sheet); stroke-width: 3.2; }
+.room .swing { fill: none; stroke: var(--wall); stroke-width: .9; }
+.room .leaf { stroke: var(--wall); stroke-width: 1.4; }
+.room .tag { font: 500 10.5px var(--f-mono); fill: var(--ink-2); }
+.room .nm { font: 600 14.5px var(--f-display); fill: var(--ink); letter-spacing: .03em; text-transform: uppercase; }
+.room .own { font: 500 10.5px var(--f-mono); }
+.room .meta { font: 400 10.5px var(--f-mono); fill: var(--ink-2); }
+.room:hover .fill, .room:focus-visible .fill { stroke-width: 2.6; }
+.room:focus { outline: none; }
+.room.sel .fill { stroke: var(--accent); stroke-width: 3; }
+.room.linked .fill { stroke: var(--accent); stroke-dasharray: 5 3; stroke-width: 2; }
+.room.dim { opacity: .28; }
+.cloud { fill: none; stroke: var(--accent); stroke-width: 1.4; pointer-events: none; }
+.delta { fill: var(--sheet); stroke: var(--accent); stroke-width: 1.4; }
+.delta-t { font: 600 10px var(--f-mono); fill: var(--accent); text-anchor: middle; }
+.wiptag { font: 600 9.5px var(--f-mono); fill: var(--wip); letter-spacing: .05em; }
+.link { fill: none; stroke: var(--accent); stroke-width: 1.6; opacity: .85; pointer-events: none; }
+.link.faint { stroke: var(--ink-2); opacity: .35; stroke-width: 1; }
+.north { fill: none; stroke: var(--wall); stroke-width: 1.2; }
+.north-t { font: 600 12px var(--f-display); fill: var(--ink); text-anchor: middle; }
+
+/* detail panel */
+.detail .code { font: 500 12px var(--f-mono); color: var(--ink-2); }
+.detail h3.big { font-size: 22px; letter-spacing: .02em; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 13px; }
+.kv dt { font: 500 11px/1.9 var(--f-mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
+.list li { display: flex; gap: 8px; justify-content: space-between; min-width: 0; }
+.list li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.list .n { font: 400 12px var(--f-mono); color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font: 500 11px var(--f-mono); padding: 1px 7px; border: 1px solid var(--grid); border-radius: 999px; color: var(--ink-2); background: transparent; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--ink); }
+.pill { font: 600 10.5px var(--f-mono); padding: 1px 7px; border-radius: 999px; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.pill.done { color: var(--ok); background: var(--ok-soft); }
+.pill.progress { color: var(--wip); background: var(--wip-soft); }
+.pill.backlog { color: var(--idle); background: var(--idle-soft); }
+.pill.open { color: var(--wip); background: var(--wip-soft); }
+.why { font-size: 12px; color: var(--ink-2); }
+
+/* title block */
+.tblock { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1.5px solid var(--wall); }
+.tblock div { padding: 8px 12px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-width: 0; }
+.tblock b { display: block; font: 500 10px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.tblock span { font: 500 13px var(--f-mono); overflow-wrap: anywhere; }
+.tblock .proj span { font: 600 18px var(--f-display); text-transform: uppercase; letter-spacing: .03em; }
+
+/* schedules */
+section.sch { display: grid; gap: 12px; }
+.sch-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 28px; }
+.tbl { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { font: 500 11px var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); text-align: left;
+  padding: 8px 10px; border-bottom: 1.5px solid var(--wall); white-space: nowrap; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+td.mono { white-space: nowrap; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--accent-soft); }
+.rev { display: inline-grid; place-items: center; width: 22px; height: 20px; font: 600 10px var(--f-mono); color: var(--accent);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--accent-soft); padding-top: 5px; }
+.bar { display: flex; height: 8px; border: 1px solid var(--rule); background: var(--sheet); max-width: 520px; }
+.bar i { display: block; height: 100%; }
+.empty { padding: 14px; background: var(--sheet); border: 1px dashed var(--grid); color: var(--ink-2); font-size: 13px; }
+.crew { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.agent { background: var(--sheet); border: 1px solid var(--rule); padding: 12px 14px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.agent .an { font: 600 15px var(--f-mono); display: flex; align-items: center; gap: 8px; }
+.agent .an i { width: 10px; height: 10px; display: inline-block; border: 1px solid var(--wall); }
+.agent p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.notes { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); display: grid; gap: 3px; }
+@media (prefers-reduced-motion: no-preference) { .link { transition: opacity .2s; } }
+</style>
+<!--BODY-->
+<div class="sheet">
+  <header class="head">
+    <div class="eyebrow" id="eyebrow">Floor plan</div>
+    <h1 id="appname">__APP_NAME__</h1>
+    <p class="muted" id="subtitle"></p>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <section class="frame" aria-label="Floor plan drawing">
+    <div class="tools">
+      <div class="legend" id="legend"></div>
+      <div class="ctl">
+        <label class="muted" for="who" style="font-size:12px">Agent</label>
+        <select id="who"><option value="">Everyone</option></select>
+        <button id="alllinks" type="button" aria-pressed="false">Show all links</button>
+      </div>
+    </div>
+    <div class="planrow">
+      <div class="drawing"><svg id="plan" role="img" aria-label="Rooms of the application"></svg></div>
+      <aside class="detail" id="detail" aria-live="polite"></aside>
+    </div>
+    <div class="tblock" id="tblock"></div>
+  </section>
+
+  <div class="two">
+    <section class="sch">
+      <div class="sch-head"><h2>Work in progress</h2><span class="muted" id="wip-n"></span></div>
+      <div id="wip"></div>
+    </section>
+    <section class="sch">
+      <div class="sch-head"><h2>Revisions</h2><span class="muted">Merged pull requests, newest first</span></div>
+      <div class="tbl"><table id="revs"></table></div>
+    </section>
+  </div>
+
+  <section class="sch">
+    <div class="sch-head"><h2>Feature schedule</h2><span class="muted" id="feat-n"></span></div>
+    <div class="bar" id="feat-bar" aria-hidden="true"></div>
+    <div class="tbl"><table id="feats"></table></div>
+  </section>
+
+  <div id="stables"></div>
+
+  <div class="two">
+    <section class="sch">
+      <div class="sch-head"><h2>Room schedule</h2><span class="muted" id="room-n"></span></div>
+      <div class="tbl"><table id="rooms"></table></div>
+    </section>
+    <section class="sch">
+      <div class="sch-head"><h2>Latest commits</h2><span class="muted" id="branch-n"></span></div>
+      <div class="tbl"><table id="commits"></table></div>
+    </section>
+  </div>
+
+  <section class="sch">
+    <div class="sch-head"><h2>Crew</h2><span class="muted">Specialist agents and the rooms they own</span></div>
+    <div class="crew" id="crew"></div>
+  </section>
+
+  <section class="sch">
+    <h2>Drawing notes</h2>
+    <ul class="notes" id="notes"></ul>
+  </section>
+</div>
+
+<script>
+const PLAN = /*PLAN_DATA*/null;
+(function () {
+  const D = PLAN, $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (n) => Number(n || 0).toLocaleString("en-US");
+  const short = (a) => (a || "").replace(/^stm-/, "");
+  const NS = "http://www.w3.org/2000/svg";
+  const repoUrl = D.app.repo ? "https://github.com/" + D.app.repo : "";
+  const prUrl = (n) => repoUrl ? `${repoUrl}/pull/${n}` : "";
+  const commitUrl = (h) => repoUrl ? `${repoUrl}/commit/${h}` : "";
+  const link = (href, text) => href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>` : text;
+
+  const rooms = D.rooms, byId = Object.fromEntries(rooms.map((r) => [r.id, r]));
+  const groupIdx = (agent) => { const g = D.agents[agent]?.group; const i = D.groups.indexOf(g); return i < 0 ? "-none" : i; };
+  const latest = D.revisions[0];
+  const revRooms = new Set(latest ? latest.rooms : []);
+  const wipRooms = new Map();
+  (D.open_prs || []).forEach((p) => p.rooms.forEach((r) => { if (!wipRooms.has(r)) wipRooms.set(r, []); wipRooms.get(r).push(p); }));
+  // room codes: zone letter + position
+  D.zones.forEach((z) => rooms.filter((r) => r.zone === z.id).forEach((r, i) => { r.code = z.id + "-" + String(i + 1).padStart(2, "0"); }));
+  const linksOf = (id) => D.links.filter((l) => l.from === id || l.to === id);
+
+  // ---------------- header
+  $("eyebrow").textContent = `Floor plan · Drawing ${D.app.drawing_no || ""}`.trim();
+  $("subtitle").textContent = D.app.subtitle || "";
+  const t = D.tests;
+  const facts = [
+    ["Version", D.app.version ? "v" + D.app.version : "–"],
+    ["Branch", `${D.app.branch} @ ${link(commitUrl(D.app.commit), esc(D.app.commit))}`],
+    ["Last merge", latest ? `${link(prUrl(latest.pr), "PR #" + latest.pr)} · ${esc(latest.date)}` : "–"],
+    ["Open PRs", D.open_prs ? String(D.open_prs.length) : "not read"],
+    ["Tests", t ? `<span class="${t.ok ? "ok" : "bad"}">${esc(t.summary || (t.ok ? "passed" : "failed"))}</span>` : "not run"],
+    ["Code", `${fmt(rooms.reduce((s, r) => s + r.lines, 0))} lines · ${rooms.reduce((s, r) => s + r.files.length, 0)} files`],
+    ["Drawn", esc(D.app.generated)],
+  ];
+  $("facts").innerHTML = facts.map(([k, v]) => `<div class="fact"><b>${k}</b><span>${v}</span></div>`).join("");
+  const lg = D.groups.map((g, i) => `<span><i class="sw" style="background:var(--g${i}-fill);border-color:var(--g${i})"></i>${esc(g)}</span>`);
+  lg.push(`<span><i class="sw" style="background:var(--g-none-fill)"></i>No owner</span>`);
+  lg.push(`<span><i class="sw wip"></i>Open PR working here</span>`);
+  if (latest) lg.push(`<span><i class="sw rev"></i>Changed in PR #${latest.pr}</span>`);
+  $("legend").innerHTML = lg.join("");
+  Object.keys(D.agents).forEach((a) => { const o = document.createElement("option"); o.value = a; o.textContent = short(a); $("who").appendChild(o); });
+
+  // ---------------- plan geometry
+  const W = 1000, M = 34, TOP = 92, COR = 24, H = 600, nZ = D.zones.length;
+  const colW = (W - 2 * M - (nZ - 1) * COR) / nZ;
+  const geo = {};
+  D.zones.forEach((z, zi) => {
+    const zr = rooms.filter((r) => r.zone === z.id);
+    const MIN = 78, w = zr.map((r) => Math.sqrt(Math.min(r.lines, 3000)) + 10), sw = w.reduce((a, b) => a + b, 0) || 1;
+    const free = Math.max(0, H - MIN * zr.length);
+    let y = TOP;
+    zr.forEach((r, i) => { const h = MIN + free * w[i] / sw; geo[r.id] = { x: M + zi * (colW + COR), y, w: colW, h, zi }; y += h; });
+  });
+  const svg = $("plan");
+  const vbH = TOP + H + 46;
+  svg.setAttribute("viewBox", `0 0 ${W} ${vbH}`);
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; };
+  const txt = (parent, x, y, cls, s, extra) => { const e = el("text", Object.assign({ x, y, class: cls }, extra || {}), parent); e.textContent = s; return e; };
+
+  // grid lines and bubbles
+  D.zones.forEach((z, zi) => {
+    const cx = M + zi * (colW + COR) + colW / 2;
+    el("line", { x1: cx, y1: 44, x2: cx, y2: 50, class: "svg-grid" });
+    el("line", { x1: cx, y1: 70, x2: cx, y2: TOP - 10, class: "svg-grid" });
+    el("line", { x1: cx, y1: TOP + H + 10, x2: cx, y2: TOP + H + 20, class: "svg-grid" });
+    el("circle", { cx, cy: 26, r: 14, class: "bubble" });
+    txt(svg, cx, 27, "bubble-t", z.id);
+    txt(svg, cx, 62, "zone-t", z.name);
+  });
+  el("rect", { x: M - 8, y: TOP - 8, width: W - 2 * M + 16, height: H + 16, class: "outer" });
+  // north arrow
+  const nx = W - 18, ny = TOP + H + 30;
+  el("circle", { cx: nx - 10, cy: ny - 4, r: 9, class: "north" });
+  el("path", { d: `M${nx - 10} ${ny - 13} L${nx - 6} ${ny + 2} L${nx - 10} ${ny - 2} L${nx - 14} ${ny + 2} Z`, fill: "var(--wall)" });
+  txt(svg, M - 8, TOP + H + 34, "cap", "Room depth grows with √(lines of code). Click a room for its files, owner, links and history.");
+
+  const linkLayer = el("g", {});
+  const roomLayer = el("g", {});
+
+  function cloudPath(x, y, w, h, r) {
+    const seg = (len) => Math.max(1, Math.round(len / (2 * r)));
+    let d = `M${x} ${y}`;
+    const edge = (dx, dy, len) => { const n = seg(len), sx = dx * len / n, sy = dy * len / n, rr = (len / n) * 0.62;
+      for (let i = 0; i < n; i++) d += ` a${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${sx.toFixed(1)} ${sy.toFixed(1)}`; };
+    edge(1, 0, w); edge(0, 1, h); edge(-1, 0, w); edge(0, -1, h);
+    return d + " Z";
+  }
+  function wrap(s, max) {
+    const out = []; let cur = "";
+    s.split(/\s+/).forEach((wd) => { if ((cur + " " + wd).trim().length > max && cur) { out.push(cur); cur = wd; } else cur = (cur + " " + wd).trim(); });
+    if (cur) out.push(cur);
+    return out.slice(0, 2);
+  }
+
+  const defs = el("defs", {});
+  const pat = el("pattern", { id: "hatch", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: "var(--wip)", "stroke-width": 1.4, opacity: .55 }, pat);
+
+  rooms.forEach((r) => {
+    const g = geo[r.id], gi = groupIdx(r.owner), last = g.zi === nZ - 1;
+    const grp = el("g", { class: "room", tabindex: 0, role: "button", "data-id": r.id, "aria-label": `${r.code} ${r.name}` }, roomLayer);
+    el("title", {}, grp).textContent = `${r.code} ${r.name} · ${short(r.owner) || "no owner"} · ${fmt(r.lines)} lines`;
+    el("rect", { x: g.x, y: g.y, width: g.w, height: g.h, class: "fill", fill: `var(--g${gi}-fill)` }, grp);
+    if (wipRooms.has(r.id)) el("rect", { x: g.x, y: g.y, width: g.w, height: g.h, fill: "url(#hatch)", "pointer-events": "none" }, grp);
+    // door on the corridor wall, with its swing
+    const dw = 18, dy = g.y + g.h - 12, wx = last ? g.x : g.x + g.w;
+    el("line", { x1: wx, y1: dy - dw, x2: wx, y2: dy, class: "door" }, grp);
+    const s = last ? 1 : -1;
+    el("line", { x1: wx, y1: dy, x2: wx + s * dw, y2: dy, class: "leaf" }, grp);
+    el("path", { d: `M${wx + s * dw} ${dy} A${dw} ${dw} 0 0 ${last ? 0 : 1} ${wx} ${dy - dw}`, class: "swing" }, grp);
+    // lettering
+    const tx = g.x + 10;
+    txt(grp, tx, g.y + 17, "tag", r.code);
+    const lines = wrap(r.name, 21);
+    lines.forEach((ln, i) => txt(grp, tx, g.y + 35 + i * 16, "nm", ln));
+    let yy = g.y + 35 + lines.length * 16 + 1;
+    txt(grp, tx, yy, "own", short(r.owner) || "no owner", { fill: `var(--g${gi})` }); yy += 14;
+    if (g.h > 86) txt(grp, tx, Math.min(yy, g.y + g.h - 8), "meta", `${fmt(r.lines)} ln · ${r.files.length} file${r.files.length === 1 ? "" : "s"}`);
+    if (wipRooms.has(r.id)) txt(grp, g.x + g.w - 10, g.y + 17, "wiptag", "WIP", { "text-anchor": "end" });
+    if (revRooms.has(r.id)) {
+      el("path", { d: cloudPath(g.x + 4, g.y + 4, g.w - 8, g.h - 8, 9), class: "cloud" }, grp);
+      const cx = g.x + g.w - (wipRooms.has(r.id) ? 44 : 18), cy = g.y + 14;
+      el("path", { d: `M${cx} ${cy - 9} L${cx + 9} ${cy + 6} L${cx - 9} ${cy + 6} Z`, class: "delta" }, grp);
+      txt(grp, cx, cy + 4, "delta-t", String(latest.pr));
+    }
+    grp.addEventListener("click", () => select(r.id));
+    grp.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(r.id); } });
+  });
+
+  function anchor(id) { const g = geo[id]; return [g.x + g.w / 2, g.y + g.h / 2]; }
+  function drawLinks(list, faint) {
+    list.forEach((l) => {
+      const [x1, y1] = anchor(l.from), [x2, y2] = anchor(l.to);
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const bend = Math.min(60, len * 0.18), cx = mx - dy / len * bend, cy = my + dx / len * bend;
+      el("path", { d: `M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`, class: "link" + (faint ? " faint" : ""), "marker-end": faint ? "" : "url(#arr)" }, linkLayer);
+    });
+  }
+  const mk = el("marker", { id: "arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0 0 L10 5 L0 10 Z", fill: "var(--accent)" }, mk);
+
+  let current = null, showAll = false;
+  function paintLinks() {
+    linkLayer.innerHTML = "";
+    if (showAll) drawLinks(D.links.filter((l) => !current || (l.from !== current && l.to !== current)), true);
+    if (current) drawLinks(linksOf(current), false);
+    svg.appendChild(linkLayer); // links above rooms
+  }
+  function paintRooms() {
+    const who = $("who").value;
+    const near = new Set(current ? linksOf(current).flatMap((l) => [l.from, l.to]) : []);
+    roomLayer.querySelectorAll(".room").forEach((g) => {
+      const r = byId[g.dataset.id];
+      g.classList.toggle("sel", r.id === current);
+      g.classList.toggle("linked", r.id !== current && near.has(r.id));
+      g.classList.toggle("dim", !!who && r.owner !== who && !(r.shared || []).includes(who));
+    });
+  }
+
+  // ---------------- detail panel
+  function featureRows(list) {
+    return list.map((f) => `<li><span>${esc(f.name)}</span><span class="pill ${f.status === "in progress" ? "progress" : esc(f.status)}">${esc(f.status)}</span></li>`).join("");
+  }
+  function select(id) {
+    current = id; const r = byId[id], a = D.agents[r.owner];
+    const outs = D.links.filter((l) => l.from === id), ins = D.links.filter((l) => l.to === id);
+    const chip = (rid) => `<button class="chip" type="button" data-go="${rid}">${esc(byId[rid].code)} ${esc(byId[rid].name)}</button>`;
+    const why = (l) => l.why.slice(0, 3).map(esc).join("<br>");
+    const feats = D.features.filter((f) => f.room === id);
+    const revs = D.revisions.filter((v) => v.rooms.includes(id)).slice(0, 5);
+    const wip = wipRooms.get(id) || [];
+    let h = `<div><div class="code">${esc(r.code)} · Zone ${esc(r.zone)} ${esc(D.zones.find((z) => z.id === r.zone)?.name || "")}</div>
+      <h3 class="big">${esc(r.name)}</h3></div>
+      <p style="margin:0">${esc(r.note)}</p>
+      <dl class="kv">
+        <dt>Owner</dt><dd>${r.owner ? `<b class="mono">${esc(r.owner)}</b>${a?.group ? ` <span class="muted">(${esc(a.group)})</span>` : ""}` : `<span class="muted">Not listed in AGENTS.md</span>`}</dd>
+        ${r.shared?.length ? `<dt>Shared</dt><dd class="mono">${r.shared.map(esc).join(", ")}</dd>` : ""}
+        <dt>Size</dt><dd class="mono">${fmt(r.lines)} lines${r.generated_lines ? ` + ${fmt(r.generated_lines)} generated` : ""}</dd>
+        <dt>Last change</dt><dd>${r.last ? `${link(commitUrl(r.last.hash), `<span class="mono">${esc(r.last.hash)}</span>`)} · ${esc(r.last.date)}<div class="why">${esc(r.last.subject)}</div>` : "–"}</dd>
+        <dt>30 days</dt><dd class="mono">${r.commits30} commit${r.commits30 === 1 ? "" : "s"}</dd>
+      </dl>`;
+    if (wip.length) h += `<div><h3>Open work here</h3><ul class="list">${wip.map((p) => `<li><span>${link(p.url, "PR #" + p.number)} ${esc(p.title)}</span><span class="pill open">${p.draft ? "draft" : "open"}</span></li>`).join("")}</ul></div>`;
+    h += `<div><h3>Files</h3><ul class="list">${r.files.map((f) => `<li><span class="mono" style="font-size:12px">${link(repoUrl ? `${repoUrl}/blob/main/${f.path}` : "", esc(f.path))}${f.generated ? ' <span class="muted">(built)</span>' : ""}</span><span class="n">${fmt(f.lines)}</span></li>`).join("")}</ul></div>`;
+    if (r.items?.list?.length) h += `<div><h3>${r.items.list.length} ${esc(r.items.label)}</h3><div class="chips">${r.items.list.map((x) => `<span class="chip" style="cursor:default">${esc(x)}</span>`).join("")}</div></div>`;
+    if (outs.length || ins.length) {
+      h += `<div><h3>Links</h3><ul class="list" style="gap:8px">`;
+      outs.forEach((l) => { h += `<li style="display:block"><span class="muted mono" style="font-size:11px">uses →</span> ${chip(l.to)}<div class="why">${why(l)}</div></li>`; });
+      ins.forEach((l) => { h += `<li style="display:block"><span class="muted mono" style="font-size:11px">used by ←</span> ${chip(l.from)}<div class="why">${why(l)}</div></li>`; });
+      h += `</ul></div>`;
+    }
+    if (feats.length) h += `<div><h3>Features</h3><ul class="list">${featureRows(feats)}</ul></div>`;
+    if (revs.length) h += `<div><h3>Revisions</h3><ul class="list">${revs.map((v) => `<li><span>${link(prUrl(v.pr), "PR #" + v.pr)} ${esc(v.title)}</span><span class="n">${esc(v.date)}</span></li>`).join("")}</ul></div>`;
+    $("detail").innerHTML = h;
+    $("detail").querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => select(b.dataset.go)));
+    paintRooms(); paintLinks();
+  }
+  $("who").addEventListener("change", paintRooms);
+  $("alllinks").addEventListener("click", (e) => { showAll = !showAll; e.currentTarget.setAttribute("aria-pressed", String(showAll)); paintLinks(); });
+
+  // ---------------- title block
+  const tb = [
+    ["Project", esc(D.app.name), "proj"], ["Drawing", "Architecture floor plan"], ["Drawing no.", esc(D.app.drawing_no || "–")],
+    ["Revision", latest ? `PR #${latest.pr}` : "–"], ["Commit", link(commitUrl(D.app.commit), esc(D.app.commit)) + ` · ${esc(D.app.commit_date)}`],
+    ["App", D.app.app_url ? link(D.app.app_url, "Open the app") : "–"], ["Drawn by", "tools/floorplan"], ["Date", esc(D.app.generated)],
+  ];
+  $("tblock").innerHTML = tb.map(([k, v, c]) => `<div class="${c || ""}"><b>${k}</b><span>${v}</span></div>`).join("");
+
+  // ---------------- work in progress
+  const roomChips = (ids) => `<div class="chips">${ids.map((id) => byId[id] ? `<button class="chip" type="button" data-go="${id}">${esc(byId[id].code)} ${esc(byId[id].name)}</button>` : "").join("")}</div>`;
+  if (!D.open_prs) { $("wip").innerHTML = `<div class="empty">Open pull requests were not read for this drawing. Re-run the generator with --github.</div>`; $("wip-n").textContent = ""; }
+  else if (!D.open_prs.length) { $("wip").innerHTML = `<div class="empty">No open pull requests. Everything is merged into ${esc(D.app.branch)}.</div>`; $("wip-n").textContent = "0 open"; }
+  else {
+    $("wip-n").textContent = `${D.open_prs.length} open`;
+    $("wip").innerHTML = `<div class="tbl"><table><thead><tr><th>PR</th><th>Title</th><th>Rooms</th><th class="num">Updated</th></tr></thead><tbody>${D.open_prs.map((p) =>
+      `<tr><td class="mono">${link(p.url, "#" + p.number)}</td><td>${esc(p.title)}${p.draft ? ' <span class="pill open">draft</span>' : ""}<div class="why mono">${esc(p.branch)} · ${p.files} files</div></td><td>${roomChips(p.rooms)}</td><td class="num">${esc(p.updated)}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+
+  // ---------------- revisions
+  $("revs").innerHTML = `<thead><tr><th>Rev</th><th>Date</th><th>Description</th><th class="num">Files</th></tr></thead><tbody>${D.revisions.map((v) =>
+    `<tr><td><span class="rev">${esc(v.pr ?? "")}</span></td><td class="mono">${esc(v.date)}</td><td>${link(prUrl(v.pr), esc(v.title))}${roomChips(v.rooms)}</td><td class="num">${v.files}</td></tr>`).join("")}</tbody>`;
+
+  // ---------------- features
+  const F = D.features, cnt = (s) => F.filter((f) => f.status === s).length;
+  const nd = cnt("done"), np = cnt("in progress"), nb = cnt("backlog");
+  $("feat-n").textContent = `${nd} done · ${np} in progress · ${nb} backlog`;
+  const pc = (n) => (F.length ? 100 * n / F.length : 0) + "%";
+  $("feat-bar").innerHTML = `<i style="width:${pc(nd)};background:var(--ok)"></i><i style="width:${pc(np)};background:var(--wip)"></i><i style="width:${pc(nb)};background:var(--idle-soft)"></i>`;
+  const order = { "in progress": 0, backlog: 1, done: 2 };
+  $("feats").innerHTML = `<thead><tr><th>Status</th><th>Feature</th><th>Room</th><th>Lead</th><th>Landed</th></tr></thead><tbody>${[...F].sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3)).map((f) => {
+    const r = byId[f.room];
+    return `<tr class="${r ? "click" : ""}" ${r ? `data-go="${r.id}"` : ""}><td><span class="pill ${f.status === "in progress" ? "progress" : esc(f.status)}">${esc(f.status)}</span></td><td>${esc(f.name)}</td><td class="mono">${r ? esc(r.code) : "–"}</td><td class="mono">${esc(short(f.lead || r?.owner || ""))}</td><td class="mono">${f.pr ? link(prUrl(f.pr), "PR #" + f.pr) : esc(f.since || "–")}</td></tr>`;
+  }).join("")}</tbody>`;
+
+  // ---------------- status tables (e.g. hand-calc documents)
+  $("stables").innerHTML = (D.status_tables || []).map((tb) => {
+    const sc = tb.columns.find((c) => c.toLowerCase() === "status");
+    const done = tb.rows.filter((r) => /done|complete|verified/i.test(r[sc] || "")).length;
+    return `<section class="sch"><div class="sch-head"><h2>${esc(tb.title)}</h2><span class="muted">${done} of ${tb.rows.length} done · from <span class="mono">${esc(tb.file)}</span></span></div>
+      <div class="tbl"><table><thead><tr>${tb.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${tb.rows.map((row) =>
+        `<tr>${tb.columns.map((c) => c === sc ? `<td><span class="pill ${/done|complete|verified/i.test(row[c]) ? "done" : /progress|draft/i.test(row[c]) ? "progress" : "backlog"}">${esc(row[c])}</span></td>` : `<td>${esc(row[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
+  }).join("");
+
+  // ---------------- room schedule
+  $("room-n").textContent = `${rooms.length} rooms in ${D.zones.length} zones`;
+  $("rooms").innerHTML = `<thead><tr><th>Room</th><th>Name</th><th>Owner</th><th class="num">Lines</th><th class="num">Last change</th></tr></thead><tbody>${rooms.map((r) =>
+    `<tr class="click" data-go="${r.id}"><td class="mono">${esc(r.code)}</td><td>${esc(r.name)}</td><td class="mono">${esc(short(r.owner) || "–")}</td><td class="num">${fmt(r.lines)}</td><td class="num">${esc(r.last?.date || "–")}</td></tr>`).join("")}</tbody>`;
+
+  // ---------------- commits
+  $("branch-n").textContent = `on ${D.app.branch}`;
+  $("commits").innerHTML = `<thead><tr><th>Commit</th><th>Date</th><th>Message</th></tr></thead><tbody>${D.recent.map((c) =>
+    `<tr><td class="mono">${link(commitUrl(c.hash), esc(c.hash))}</td><td class="mono">${esc(c.date)}</td><td>${esc(c.subject)}<div class="why mono">${c.rooms.map((id) => esc(byId[id]?.code || id)).join(" · ")}</div></td></tr>`).join("")}</tbody>`;
+
+  // ---------------- crew
+  $("crew").innerHTML = Object.values(D.agents).map((a) => {
+    const gi = groupIdx(a.name), own = rooms.filter((r) => r.owner === a.name), sh = rooms.filter((r) => (r.shared || []).includes(a.name));
+    return `<div class="agent"><div class="an"><i style="background:var(--g${gi}-fill);border-color:var(--g${gi})"></i>${esc(a.name)}</div>
+      <div class="muted mono" style="font-size:11px">${esc(a.group || "no group")}${a.model ? " · " + esc(a.model) : ""}</div>
+      <p>${esc(a.description.split(". ")[0])}.</p>
+      ${own.length || sh.length ? roomChips([...own, ...sh].map((r) => r.id)) : `<span class="muted" style="font-size:12px">No rooms of its own</span>`}</div>`;
+  }).join("");
+
+  // ---------------- notes
+  const notes = [...D.warnings];
+  notes.unshift(`Regenerated from ${D.app.repo || "the repo"} at ${D.app.commit} by tools/floorplan/floorplan.py. Rooms, zones and features come from tools/floorplan/plan.json; everything else is read from git, AGENTS.md and the agent files.`);
+  $("notes").innerHTML = notes.map((n) => `<li>${esc(n)}</li>`).join("");
+
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { select(b.dataset.go); $("plan").scrollIntoView({ behavior: "smooth", block: "center" }); }));
+  select((latest && latest.rooms.find((id) => byId[id])) || rooms[0].id);
+})();
+</script>
